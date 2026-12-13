@@ -52,6 +52,7 @@ Follow industry practice and **SOLID**. Details and examples are in the [Develop
 
 | Task | Command |
 |---|---|
+| Launch the app (from this repo, dev mode) | `.\runtime\Path{space}of{space}Building-PoE2.exe`, details in [Running the Application](docs-AI/project/running-the-app.md) |
 | Regenerate docs-AI data pages | `python docs-AI/_generator/generate.py` |
 | Build the MCP image | `docker compose -f mcp/docker-compose.yml build` |
 | MCP end-to-end self-test | `docker compose -f mcp/docker-compose.yml run --rm selftest` |

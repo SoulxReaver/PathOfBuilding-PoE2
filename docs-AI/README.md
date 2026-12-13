@@ -11,6 +11,7 @@
 ### 0. Working on this fork (start here)
 | Page | What it covers |
 |---|---|
+| [Running the Application](project/running-the-app.md) | Launch the installed app or this repo (dev mode), where builds are saved, dev-mode keys |
 | [Development Guide](project/development-guide.md) | Community vs fork files, upstream sync, SOLID & engineering standards, everyday commands |
 | [MCP server (AI build assistant)](project/mcp-server.md) | Dockerised headless PoB with tools to create and improve builds |
 
