@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pob": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "--mount", "type=bind,source=${USERPROFILE}/Documents/Path of Building (PoE2)/Builds,target=/builds",
+        "pob-mcp:latest"
+      ]
+    }
+  }
+}
