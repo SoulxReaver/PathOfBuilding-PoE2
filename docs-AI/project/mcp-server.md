@@ -37,12 +37,14 @@ Every tool that changes the build returns `statChanges` (before → after for DP
 
 The default is `%USERPROFILE%\Documents\Path of Building (PoE2)\Builds`.
 
-- `.mcp.json` mounts it with `--mount type=bind,source=${USERPROFILE}/Documents/Path of Building (PoE2)/Builds,target=/builds`. Claude Code expands only plain `${VAR}` there; a nested default like `${A:-${B}}` is passed through literally and Docker fails with `invalid mode: /builds`. If your builds folder is elsewhere, add a user-scoped override instead of editing the shared file: `claude mcp add pob --scope user -- docker run -i --rm --mount "type=bind,source=<your folder>,target=/builds" pob-mcp:latest`.
+- `.mcp.json` mounts it with `--mount type=bind,source=${USERPROFILE}/Documents/Path of Building (PoE2)/Builds,target=/builds`. Claude Code expands only plain `${VAR}` there; a nested default like `${A:-${B}}` is passed through literally and Docker fails with `invalid mode: /builds`. If your builds folder is elsewhere, add a local-scoped override instead of editing the shared file (local scope takes precedence over the project's `.mcp.json`; user scope does not): `claude mcp add pob --scope local -- docker run -i --rm --mount "type=bind,source=<your folder>,target=/builds" pob-mcp:latest`.
 - `docker-compose.yml` (build and selftest) honours `POB_BUILDS_DIR` if set.
 
 If Claude Code reports the `pob` server as failed to connect, check that Docker Desktop is running and the image exists (`docker image ls pob-mcp`), then reconnect with `/mcp`.
 
 New builds are saved to `Builds/AI Builds/`, and existing files are never overwritten unless you ask. To **view** a build, open PoB → the build list → `AI Builds` folder, or paste the returned `buildCode` into *Import/Export Build → Import*.
+
+The PoB desktop app only lists that folder if its build path is the same one the container mounts. If Windows redirects Documents to OneDrive, the app uses `OneDrive\Documents\Path of Building (PoE2)\Builds` by default: either set *Options → Build save path* to the mounted folder, or mount the OneDrive folder through the local override above.
 
 ### HTTPS-scanning antivirus / proxy
 
@@ -57,18 +59,41 @@ $c = Get-ChildItem Cert:\LocalMachine\Root | ? Subject -like "*Norton*" | select
 
 | Area | Tools |
 |---|---|
-| Build I/O | `load_build` (build code, pobb.in / poe.ninja / pastebin link, XML, or saved build name), `new_build`, `save_build`, `export_build_code`, `list_saved_builds` |
+| Build I/O | `load_build` (build code, pobb.in / poe.ninja / pastebin link, XML, or saved build name), `import_build_planner` (in-game Build Planner `.build` file or `.zip` of stages, see below), `new_build`, `save_build`, `export_build_code`, `list_saved_builds` (PoB `.xml` builds plus `.build` / `.zip` planner files) |
 | Inspect | `build_info`, `get_stats`, `get_breakdown` |
-| Character & tree | `set_class`, `set_level`, `search_passives`, `allocate_passives`, `deallocate_passives`, `rank_passives` |
+| Character & tree | `set_class`, `set_level`, `search_passives`, `allocate_passives`, `deallocate_passives`, `rank_passives` (results marked `ascendancy` cost ascendancy points), `rebalance_attribute_nodes` |
 | Items | `list_equipped_items`, `get_item_text`, `equip_item`, `unequip_item`, `list_item_slots`, `search_uniques`, `search_bases` |
 | Skills | `add_skill_group`, `remove_skill_group`, `set_main_skill`, `edit_gem`, `rank_supports`, `search_gems` |
 | Config | `list_config`, `set_config` |
+
+### Importing Build Planner files
+
+PoE2's in-game Build Planner (and sites such as Mobalytics that export it) uses a JSON `.build` format. PoB can only **export** it ([`BuildExportPoE2.lua`](../../src/Modules/BuildExportPoE2.lua)); `import_build_planner` is the fork's inverse of that exporter. Pass a path inside the Builds folder to a `.build` file, or to a `.zip` of them plus `stage` (a substring of the file name, e.g. `"Endgame"`, `"ACT 2"`).
+
+| `.build` field | Mapped to |
+|---|---|
+| `ascendancy` (e.g. `Shadow1`) | class + ascendancy via `spec:ImportFromNodeList` |
+| `passives[].id`, `weapon_set` | tree node `stringId`, weapon-set allocation |
+| `skills[].id`, `support_skills` | gem `gameId`, one socket group per skill |
+| `inventory_slots[]` (`inventory_id`, `slot_x`) | PoB slot via `data.buildFileInventorySlotMap`; the game's `Charm1` x=0-2 → `Charm 1-3` |
+| `additional_text` / `unique_name` | rare item text (base + listed mods) or the unique from PoB's database |
+
+The format does not record everything, so the importer fills gaps and reports each choice under `import.assumptions` (and anything it could not map under `import.warnings`):
+
+- **Character level** (default 90) and **gem level** (default 20, quality 0). Level-20 gems can have attribute requirements the build can't meet; lower utility gems with `edit_gem` and run `rebalance_attribute_nodes`.
+- **Main skill:** the imported group with the highest CombinedDPS. Skills PoB adds itself (e.g. a weapon's default attack) are not considered.
+- **"+5 to any Attribute" nodes:** each goes to the attribute with the largest unmet requirement, then to the most-required attribute ([`attribute_nodes.lua`](../../mcp/lua/attribute_nodes.lua)).
+- **Base implicits:** the planner lists only the mods the author chose, so the importer adds the base's implicits (e.g. a Topaz Ring's Lightning Resistance).
+
+Planner builds are plans, not rolled items. Use the numbers to compare options, not as in-game DPS.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| [`mcp/lua/bridge.lua`](../../mcp/lua/bridge.lua) | JSON command loop inside headless PoB |
+| [`mcp/lua/bridge.lua`](../../mcp/lua/bridge.lua) | JSON command loop inside headless PoB; registers the command modules below |
+| [`mcp/lua/planner_import.lua`](../../mcp/lua/planner_import.lua) | `import_planner` command: Build Planner `.build` → PoB build |
+| [`mcp/lua/attribute_nodes.lua`](../../mcp/lua/attribute_nodes.lua) | Attribute-node assignment (used by the importer) and the `rebalance_attributes` command |
 | [`mcp/server.py`](../../mcp/server.py) | MCP tools, build-code encode/decode, saving to the Builds folder |
 | [`mcp/minimcp.py`](../../mcp/minimcp.py) | Minimal MCP stdio protocol (no pip dependencies, so no PyPI access needed) |
 | [`mcp/selftest.py`](../../mcp/selftest.py) | End-to-end check without an MCP client |
@@ -79,4 +104,4 @@ $c = Get-ChildItem Cert:\LocalMachine\Root | ? Subject -like "*Norton*" | select
 
 The MCP server is fork-owned code and modifies no upstream file. Follow the sync procedure in the [Development Guide](development-guide.md#2-syncing-with-the-community-upstream), then rebuild the image (it contains a copy of `src/`) and run `selftest`.
 
-The bridge only calls PoB's public-ish entry points: `HeadlessWrapper.lua` (`newBuild`, `loadBuildFromXML`), `build:SaveDB`, `calcsTab.mainOutput` / `GetMiscCalculator`, `itemsTab:CreateDisplayItemFromRaw` / `AddDisplayItem`, `skillsTab:ProcessSocketGroup`, `spec:AllocNode` / `SelectClass`, `configTab.input`. The upstream test suite uses the same functions, so they rarely change. If an upstream change does break one, `selftest` will show which tool failed.
+The bridge only calls PoB's public-ish entry points: `HeadlessWrapper.lua` (`newBuild`, `loadBuildFromXML`), `build:SaveDB`, `calcsTab.mainOutput` / `GetMiscCalculator`, `itemsTab:CreateDisplayItemFromRaw` / `AddDisplayItem`, `skillsTab:ProcessSocketGroup`, `spec:AllocNode` / `SelectClass` / `ImportFromNodeList` / `SwitchAttributeNode`, `configTab.input`. The upstream test suite uses the same functions, so they rarely change. If an upstream change does break one, `selftest` will show which tool failed.

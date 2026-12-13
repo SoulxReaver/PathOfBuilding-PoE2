@@ -38,6 +38,8 @@ The latest commit (`#2769`) added reporting of skills/supports that couldn't be 
 
 [`Modules/BuildExportPoE2.lua`](../../src/Modules/BuildExportPoE2.lua) serialises one loadout to a `.build` JSON file that PoE2's in-game BuildPlanner can load (uses `dkjson`).
 
+PoB has no importer for this format. The fork's MCP server adds one (`import_build_planner`); see [MCP server → Importing Build Planner files](mcp-server.md#importing-build-planner-files).
+
 ## Trade
 
 `TradeQuery.lua`, `TradeQueryGenerator.lua`, `TradeQueryRequests.lua`, `TradeQueryRateLimiter.lua` build weighted-sum searches on the official trade site: they evaluate how much each stat would improve a chosen output (e.g. Full DPS, EHP) and generate a trade query with those weights. `Data/TradeSiteStats.lua` and `Data/QueryMods.lua` map PoB mods to trade stat IDs. `CompareBuySimilar.lua` builds "buy similar" searches from an equipped item.

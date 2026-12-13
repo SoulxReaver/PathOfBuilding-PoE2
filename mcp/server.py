@@ -19,6 +19,7 @@ import subprocess
 import sys
 import threading
 import urllib.request
+import zipfile
 import zlib
 from pathlib import Path
 from typing import Any
@@ -146,6 +147,43 @@ def load_build(source: str, name: str | None = None) -> dict:
     return bridge.call("load_xml", xml=xml, name=name or "Imported build")
 
 
+def read_planner(source: str, stage: str | None) -> tuple[dict, str]:
+    """Return (decoded BuildPlanner JSON, entry name) from JSON text, a .build file or a .zip of them."""
+    src = source.strip()
+    if src.startswith("{"):
+        return json.loads(src), "pasted JSON"
+    path = (BUILDS_DIR / src).resolve()
+    if BUILDS_DIR.resolve() not in path.parents or not path.is_file():
+        raise ValueError(f"'{src}' is not a file inside the builds folder (see list_saved_builds)")
+    if path.suffix.lower() == ".zip":
+        with zipfile.ZipFile(path) as z:
+            entries = [n for n in z.namelist() if n.lower().endswith(".build")]
+            if not entries:
+                raise ValueError("The zip contains no .build files")
+            matches = [n for n in entries if stage and stage.lower() in n.lower()]
+            if len(matches) != 1:
+                listed = "; ".join(entries)
+                raise ValueError(f"Choose a stage (part of the file name). Stages in this zip: {listed}")
+            return json.loads(z.read(matches[0]).decode("utf-8")), matches[0]
+    return json.loads(path.read_text(encoding="utf-8")), path.name
+
+
+@mcp.tool()
+def import_build_planner(source: str, stage: str | None = None, level: int = 90, gem_level: int = 20,
+                         main_skill: int | None = None) -> dict:
+    """Import a PoE2 in-game Build Planner build (.build JSON — the format Mobalytics and the
+    game export). `source`: path inside the Builds folder to a .build file or a .zip of them
+    (pass `stage`, e.g. 'Endgame' or 'ACT 2', to pick one), or the raw JSON. The format has no
+    character/gem levels, so `level` and `gem_level` are assumptions; the main skill defaults to
+    the group with the highest CombinedDPS. '+5 to any Attribute' nodes are assigned to cover
+    attribute requirements and base implicits are added to rare items. Returns the build summary
+    plus `import.assumptions` and `import.warnings`."""
+    planner, entry = read_planner(source, stage)
+    result = bridge.call("import_planner", planner=planner, level=level, gemLevel=gem_level, mainSkill=main_skill)
+    result["import"]["file"] = entry
+    return result
+
+
 @mcp.tool()
 def new_build(pob_class: str | None = None, ascendancy: str | None = None, level: int | None = None) -> dict:
     """Start an empty build, optionally with a class (e.g. Witch, Ranger, Warrior,
@@ -188,8 +226,14 @@ def list_saved_builds(query: str = "") -> list[dict]:
         head = p.read_text(encoding="utf-8", errors="replace")[:2000]
         m = re.search(r"<Build ([^>]*)>", head)
         attrs = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1))) if m else {}
-        out.append({"name": rel, "class": attrs.get("className"), "ascendancy": attrs.get("ascendClassName"),
-                    "level": attrs.get("level")})
+        out.append({"name": rel, "format": "pob-xml", "class": attrs.get("className"),
+                    "ascendancy": attrs.get("ascendClassName"), "level": attrs.get("level")})
+    for pattern in ("*.build", "*.zip"):
+        for p in sorted(BUILDS_DIR.rglob(pattern)):
+            rel = str(p.relative_to(BUILDS_DIR)).replace("\\", "/")
+            if query.lower() in rel.lower():
+                out.append({"name": rel, "format": "build-planner",
+                            "hint": "use import_build_planner" + (" with stage=" if p.suffix == ".zip" else "")})
     return out
 
 
@@ -250,11 +294,21 @@ def deallocate_passives(nodes: list[str | int]) -> dict:
 
 
 @mcp.tool()
+def rebalance_attribute_nodes() -> dict:
+    """Re-pick Strength/Dexterity/Intelligence for every allocated '+5 to any Attribute' node so
+    the build meets its gem and item attribute requirements (largest deficit first; surplus
+    nodes go to the most-required attribute). Run after changing gems, gem levels or items.
+    Returns node counts per attribute, value vs requirement, and stat changes."""
+    return bridge.call("rebalance_attributes")
+
+
+@mcp.tool()
 def rank_passives(stat: str = "CombinedDPS", max_cost: int = 5, node_types: list[str] | None = None,
                   limit: int = 15) -> dict:
     """Rank unallocated passives within `max_cost` points by gain in `stat` per point
     spent (includes the path). Common stats: CombinedDPS, FullDPS, TotalEHP, Life,
-    EnergyShield, PhysicalMaximumHitTaken. node_types default Notable+Keystone; use ['all'] for every node."""
+    EnergyShield, PhysicalMaximumHitTaken. node_types default Notable+Keystone; use ['all'] for every node.
+    Results with an `ascendancy` field cost ascendancy points, not regular passive points."""
     return bridge.call("rank_nodes", stat=stat, maxCost=max_cost, types=node_types, limit=limit)
 
 

@@ -492,6 +492,8 @@ function commands.rank_nodes(args)
 				pathCost = #node.path, gain = round(delta),
 				gainPercent = baseValue ~= 0 and round(delta / math.abs(baseValue) * 100, 2) or json.null,
 				gainPerPoint = round(delta / #node.path),
+				-- Ascendancy nodes cost ascendancy points (from trials), not regular passive points.
+				ascendancy = node.ascendancyName,
 			})
 		end
 	end
@@ -517,25 +519,30 @@ function commands.get_item_text(args)
 	return { slot = args.slot, text = stripColours(item:BuildRaw()) }
 end
 
+-- Parse item text and equip it (replacing the slot's item). Shared by equip_item and importers.
+local function equipItemText(text, slot)
+	local itemsTab = build.itemsTab
+	itemsTab:CreateDisplayItemFromRaw(text, true)
+	local item = itemsTab.displayItem
+	if not item or not item.base then
+		itemsTab:SetDisplayItem()
+		error("Could not parse the item text (unknown base type?)")
+	end
+	local slotName = slot or item:GetPrimarySlot()
+	if slotName and not itemsTab:IsItemValidForSlot(item, slotName) then
+		itemsTab:SetDisplayItem()
+		error("Item '" .. item.name .. "' cannot go in slot '" .. slotName .. "'")
+	end
+	itemsTab:AddDisplayItem(true)
+	if slotName then
+		equipToSlot(slotName, item.id)
+	end
+	return { slot = slotName, item = itemSummary(item) }
+end
+
 function commands.equip_item(args)
 	return mutate(function()
-		local itemsTab = build.itemsTab
-		itemsTab:CreateDisplayItemFromRaw(args.text, true)
-		local item = itemsTab.displayItem
-		if not item or not item.base then
-			itemsTab:SetDisplayItem()
-			error("Could not parse the item text (unknown base type?)")
-		end
-		local slotName = args.slot or item:GetPrimarySlot()
-		if slotName and not itemsTab:IsItemValidForSlot(item, slotName) then
-			itemsTab:SetDisplayItem()
-			error("Item '" .. item.name .. "' cannot go in slot '" .. slotName .. "'")
-		end
-		itemsTab:AddDisplayItem(true)
-		if slotName then
-			equipToSlot(slotName, item.id)
-		end
-		return { slot = slotName, item = itemSummary(item) }
+		return equipItemText(args.text, args.slot)
 	end)
 end
 
@@ -791,6 +798,25 @@ function commands.search_bases(args)
 	for i = 1, math.min(#out, args.limit or 30) do limited[i] = out[i] end
 	return { total = #out, bases = limited }
 end
+
+---------------------------------------------------------------------------
+-- Command modules (one file per concern, registered here)
+---------------------------------------------------------------------------
+
+local bridgeDir = debug.getinfo(1, "S").source:match("^@(.*[/\\])") or "./"
+
+local function registerModule(file, deps)
+	local module = dofile(bridgeDir .. file)
+	for name, fn in pairs(module.commands(deps)) do
+		if commands[name] then error("Duplicate bridge command '" .. name .. "' in " .. file) end
+		commands[name] = fn
+	end
+	return module
+end
+
+local attributeNodes = registerModule("attribute_nodes.lua", { mutate = mutate })
+registerModule("planner_import.lua", { json = json, equipItem = equipItemText, info = commands.info,
+	assignAttributes = attributeNodes.assign })
 
 ---------------------------------------------------------------------------
 -- Main loop
