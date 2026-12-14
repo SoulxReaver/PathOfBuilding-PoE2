@@ -67,4 +67,5 @@ Docker Desktop must be running. If image builds fail with `certificate verify fa
 
 - Save results with `save_build`. They go to `Builds/AI Builds/`, which the user opens in the PoB desktop app. Never overwrite a user's build unless they ask.
 - Base recommendations on the engine's numbers (`rank_passives`, `rank_supports`, `statChanges`), not memory. Items with `[UNSUPPORTED]` lines aren't fully modelled by PoB, so say so.
+- Build work is logged in `docs-AI/build-logs/` (one page per build: saved files, decisions, measured options, engine limits). Read the page before re-analysing a build, and add every new test or decision to it.
 - Full tool list and architecture: [docs-AI/project/mcp-server.md](docs-AI/project/mcp-server.md).

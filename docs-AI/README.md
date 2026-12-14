@@ -72,3 +72,8 @@
 |---|---|
 | [Uniques](uniques/README.md) | All 435 uniques, by category |
 | [Classes & Ascendancies](classes/README.md) | 10 classes, 27 ascendancies, keystones |
+
+### 6. Builds (working records)
+| Page | What it covers |
+|---|---|
+| [Eclipse Assassin](build-logs/eclipse-assassin.md) | The user's dagger Eclipse/Ambush Assassin: saved builds, decision log, measured options (coins, spirit gems, freeze tech), community builds compared, engine limits |
