@@ -16,6 +16,15 @@ show("new_build", s.new_build("Witch", "Infernalist", 90)["stats"]["Life"])
 show("add_skill_group", s.add_skill_group([{"name": "Fireball"}])["statChanges"].get("CombinedDPS"))
 show("rank_passives", [n["name"] for n in s.rank_passives(max_cost=4, limit=3)["nodes"]])
 show("rank_supports", [g["name"] for g in s.rank_supports(limit=3)["supports"]])
+# damage_layers: Fireball deals fire damage; probes must leave the build unchanged.
+dps_before = s.get_stats(keys=["CombinedDPS"])["stats"]["CombinedDPS"]
+layers = s.damage_layers(probes=["10% more Damage", "not a real modifier"])
+assert layers["skill"] == "Fireball" and layers["damageTypes"][0]["type"] == "Fire", layers
+by_mod = {p["mod"]: p for p in layers["probes"]}
+assert 9 < by_mod["10% more Damage"]["gainPercent"] < 11, by_mod
+assert "error" in by_mod["not a real modifier"], by_mod
+assert s.get_stats(keys=["CombinedDPS"])["stats"]["CombinedDPS"] == dps_before, "probe left a modifier behind"
+show("damage_layers", {p["mod"]: p.get("gainPercent", p.get("error")) for p in layers["probes"]})
 code = s.export_build_code()["buildCode"]
 info = s.load_build(code)
 show("build code round-trip", {"class": info["class"], "groups": len(info["skillGroups"])})

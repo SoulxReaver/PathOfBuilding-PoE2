@@ -60,11 +60,20 @@ $c = Get-ChildItem Cert:\LocalMachine\Root | ? Subject -like "*Norton*" | select
 | Area | Tools |
 |---|---|
 | Build I/O | `load_build` (build code, pobb.in / poe.ninja / pastebin link, XML, or saved build name), `import_build_planner` (in-game Build Planner `.build` file or `.zip` of stages, see below), `new_build`, `save_build`, `export_build_code`, `list_saved_builds` (PoB `.xml` builds plus `.build` / `.zip` planner files) |
-| Inspect | `build_info`, `get_stats`, `get_breakdown` |
+| Inspect | `build_info`, `get_stats`, `get_breakdown`, `damage_layers` (see below) |
 | Character & tree | `set_class`, `set_level`, `search_passives`, `allocate_passives`, `deallocate_passives`, `rank_passives` (results marked `ascendancy` cost ascendancy points), `rebalance_attribute_nodes` |
 | Items | `list_equipped_items`, `get_item_text`, `equip_item`, `unequip_item`, `list_item_slots`, `search_uniques`, `search_bases` |
 | Skills | `add_skill_group`, `remove_skill_group`, `set_main_skill`, `edit_gem`, `rank_supports`, `search_gems` |
 | Config | `list_config`, `set_config` |
+
+### Damage layers
+
+`damage_layers` explains the main skill's damage and shows which layer is lacking:
+
+- **Layers** (main hand for dual-wield attacks): per damage type, the share of the hit, flat base damage, the total *increased* and *more* multipliers, and the enemy multiplier (resistance, penetration, armour, damage taken). Also hit chance, crit chance, crit multiplier, the crit factor `1 + chance × (multiplier − 1)`, and uses per second.
+- **Probes:** standard-sized upgrades, each applied alone as a temporary Config-tab custom modifier and ranked by CombinedDPS gain. Defaults: 30% increased Damage / Physical / Elemental, 10% more Damage, flat added physical and lightning, 10% gain as extra chaos, 30% increased crit chance, +1% base crit, 30% increased crit damage bonus, 10% attack speed, 10% lightning penetration, enemies take 10% increased damage. Pass `probes` to test your own lines. Lines PoB can't parse come back with an `error`.
+
+How to read it: additive layers you have already stacked (e.g. ×4 increased) give little per probe, while an under-invested layer gives close to its face value (10% more ≈ +10%). A probe with 0% gain means that layer is capped or overridden, for example Maligaro's Virtuosity fixes the crit damage bonus. The probes are removed afterwards, so the build is unchanged.
 
 ### Importing Build Planner files
 
@@ -93,6 +102,7 @@ Planner builds are plans, not rolled items. Use the numbers to compare options, 
 |---|---|
 | [`mcp/lua/bridge.lua`](../../mcp/lua/bridge.lua) | JSON command loop inside headless PoB; registers the command modules below |
 | [`mcp/lua/planner_import.lua`](../../mcp/lua/planner_import.lua) | `import_planner` command: Build Planner `.build` → PoB build |
+| [`mcp/lua/damage_layers.lua`](../../mcp/lua/damage_layers.lua) | `damage_layers` command: layer breakdown and probe ranking |
 | [`mcp/lua/attribute_nodes.lua`](../../mcp/lua/attribute_nodes.lua) | Attribute-node assignment (used by the importer) and the `rebalance_attributes` command |
 | [`mcp/server.py`](../../mcp/server.py) | MCP tools, build-code encode/decode, saving to the Builds folder |
 | [`mcp/minimcp.py`](../../mcp/minimcp.py) | Minimal MCP stdio protocol (no pip dependencies, so no PyPI access needed) |
@@ -104,4 +114,4 @@ Planner builds are plans, not rolled items. Use the numbers to compare options, 
 
 The MCP server is fork-owned code and modifies no upstream file. Follow the sync procedure in the [Development Guide](development-guide.md#2-syncing-with-the-community-upstream), then rebuild the image (it contains a copy of `src/`) and run `selftest`.
 
-The bridge only calls PoB's public-ish entry points: `HeadlessWrapper.lua` (`newBuild`, `loadBuildFromXML`), `build:SaveDB`, `calcsTab.mainOutput` / `GetMiscCalculator`, `itemsTab:CreateDisplayItemFromRaw` / `AddDisplayItem`, `skillsTab:ProcessSocketGroup`, `spec:AllocNode` / `SelectClass` / `ImportFromNodeList` / `SwitchAttributeNode`, `configTab.input`. The upstream test suite uses the same functions, so they rarely change. If an upstream change does break one, `selftest` will show which tool failed.
+The bridge only calls PoB's public-ish entry points: `HeadlessWrapper.lua` (`newBuild`, `loadBuildFromXML`), `build:SaveDB`, `calcsTab.mainOutput` / `GetMiscCalculator`, `itemsTab:CreateDisplayItemFromRaw` / `AddDisplayItem`, `skillsTab:ProcessSocketGroup`, `spec:AllocNode` / `SelectClass` / `ImportFromNodeList` / `SwitchAttributeNode`, `configTab.input` / custom modifier groups + `BuildModList`. The upstream test suite uses the same functions, so they rarely change. If an upstream change does break one, `selftest` will show which tool failed.

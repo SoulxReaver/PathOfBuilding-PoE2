@@ -389,6 +389,16 @@ def edit_gem(group: int, gem: int, name: str | None = None, level: int | None = 
 
 
 @mcp.tool()
+def damage_layers(probes: list[str] | None = None) -> dict:
+    """Break the main skill's damage into layers (flat base per damage type, increased and more
+    multipliers, crit, speed, hit chance, enemy mitigation) and rank standard-sized upgrades
+    ('probes', e.g. '30% increased Damage', '10% more Damage') by CombinedDPS gain. The
+    highest-gain probes show the under-invested layers. Pass `probes` (modifier lines PoB can
+    parse) to test your own; the build is left unchanged."""
+    return bridge.call("damage_layers", probes=probes)
+
+
+@mcp.tool()
 def rank_supports(group: int | None = None, stat: str = "CombinedDPS", limit: int = 15) -> dict:
     """Try every compatible support gem not already in the group and rank by gain in `stat`."""
     return bridge.call("rank_supports", group=group, stat=stat, limit=limit)

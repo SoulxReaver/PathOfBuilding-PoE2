@@ -36,5 +36,5 @@ The community suite above is read-only for this fork. Fork code is tested separa
 
 | What | Command |
 |---|---|
-| MCP server end-to-end (engine boot, skills, ranking, build-code round trip, Build Planner import incl. implicits and charms, attribute-node rebalance) | `docker compose -f mcp/docker-compose.yml run --rm selftest` |
+| MCP server end-to-end (engine boot, skills, ranking, build-code round trip, Build Planner import incl. implicits and charms, attribute-node rebalance, damage layers) | `docker compose -f mcp/docker-compose.yml run --rm selftest` |
 | docs-AI generator (output should only change when intended) | `python docs-AI/_generator/generate.py && git diff --stat -- docs-AI` |
