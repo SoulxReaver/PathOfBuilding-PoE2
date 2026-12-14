@@ -82,7 +82,7 @@ PoE2's in-game Build Planner (and sites such as Mobalytics that export it) uses 
 | `.build` field | Mapped to |
 |---|---|
 | `ascendancy` (e.g. `Shadow1`) | class + ascendancy via `spec:ImportFromNodeList` |
-| `passives[].id`, `weapon_set` | tree node `stringId`, weapon-set allocation |
+| `passives[].id`, `weapon_set` | tree node `stringId`, weapon-set allocation. A node may be listed several times; listed as shared or in both sets → shared, in one set only → that set |
 | `skills[].id`, `support_skills` | gem `gameId`, one socket group per skill |
 | `inventory_slots[]` (`inventory_id`, `slot_x`) | PoB slot via `data.buildFileInventorySlotMap`; the game's `Charm1` x=0-2 → `Charm 1-3` |
 | `additional_text` / `unique_name` | rare item text (base + listed mods) or the unique from PoB's database |

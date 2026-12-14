@@ -101,16 +101,30 @@ local function importPassives(planner, warnings)
 	for id, node in pairs(spec.nodes) do
 		if node.stringId then byStringId[node.stringId] = id end
 	end
+	-- A node can be listed more than once: as shared (no weapon_set) and/or per weapon set.
+	-- Shared, or present in both sets, means allocated for both (allocMode 0); only nodes that
+	-- appear in exactly one set are weapon-set specific. Letting a later per-set entry win
+	-- would turn shared path nodes into set-only nodes and disconnect the rest of the tree.
 	local hashList, weaponSets, missing = { }, { }, { }
+	local setsById = { }
 	for _, passive in ipairs(planner.passives or { }) do
 		local id = byStringId[passive.id]
 		if id then
-			table.insert(hashList, id)
-			if passive.weapon_set and passive.weapon_set > 0 then
-				weaponSets[id] = passive.weapon_set
+			if not setsById[id] then
+				setsById[id] = { }
+				table.insert(hashList, id)
 			end
+			local set = tonumber(passive.weapon_set) or 0
+			setsById[id][set > 0 and set or "shared"] = true
 		else
 			table.insert(missing, passive.id)
+		end
+	end
+	for id, sets in pairs(setsById) do
+		if not sets.shared then
+			local only
+			for set in pairs(sets) do only = (only == nil) and set or false end
+			if only then weaponSets[id] = only end
 		end
 	end
 	spec:ImportFromNodeList(planner.ascendancy, nil, nil, nil, hashList, weaponSets, { }, { }, nil)

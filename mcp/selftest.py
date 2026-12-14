@@ -34,7 +34,9 @@ show("list_saved_builds", f"{len(s.list_saved_builds())} builds visible in /buil
 # rare/normal/unique items by inventory slot. Expect no warnings.
 planner = {
     "ascendancy": "Shadow1",
-    "passives": [{"id": "attack_speed25"}, {"id": "attack_speed27"}, {"id": "shadow_monk_notable1"}],
+    "passives": [{"id": "attack_speed25"}, {"id": "attack_speed27"}, {"id": "shadow_monk_notable1"},
+                 # same node listed again for one weapon set: must stay shared, not prune the tree
+                 {"id": "attack_speed25", "weapon_set": 2}],
     "skills": [{"id": "Metadata/Items/Gems/SkillGemBladeOfNight",
                 "support_skills": [{"id": "Metadata/Items/Gems/SupportGemInnerRage"}]}],
     "inventory_slots": [
@@ -48,6 +50,10 @@ planner = {
 imp = s.import_build_planner(json.dumps(planner), level=80)
 assert imp["class"] == "Shadow" and imp["ascendancy"], imp
 assert imp["import"]["passivesAllocated"] == 3, imp["import"]
+# Listing a node again for one weapon set must not change what gets allocated.
+no_dup = s.import_build_planner(json.dumps({**planner, "passives": planner["passives"][:3]}), level=80)
+assert imp["passivePointsUsed"] == no_dup["passivePointsUsed"] > 0, (imp["passivePointsUsed"], no_dup["passivePointsUsed"])
+imp = s.import_build_planner(json.dumps(planner), level=80)
 assert set(imp["import"]["itemsEquipped"]) == {"Weapon 1", "Amulet", "Flask 1", "Ring 1", "Charm 1"}, imp["import"]
 assert not imp["import"]["warnings"], imp["import"]["warnings"]
 # The planner omits base implicits; the importer must add them (Topaz Ring -> Lightning Resistance).
