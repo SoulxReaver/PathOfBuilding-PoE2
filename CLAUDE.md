@@ -48,6 +48,10 @@ Follow industry practice and **SOLID**. Details and examples are in the [Develop
 - Minimal dependencies: prefer the standard library. The MCP server intentionally needs no PyPI packages.
 - Style: Python = PEP 8 + type hints + docstrings. Lua = the community's style (tabs, `local`, `camelCase`).
 
+## Planning (upgrade advisor web app)
+
+Plans live in [docs-AI/project/upgrade-advisor-backlog.md](docs-AI/project/upgrade-advisor-backlog.md): epics, stories, open questions and the decision log. Read it before starting work on the web app, pick stories from it, and update statuses, answers and decisions in the same change.
+
 ## Commands
 
 | Task | Command |
@@ -66,6 +70,7 @@ Docker Desktop must be running. If image builds fail with `certificate verify fa
 `.mcp.json` registers the `pob` server (`docker run -i --rm pob-mcp:latest`, mounting the user's PoB `Builds` folder at `/builds`). It exposes tools to load builds (code, pobb.in / poe.ninja link, saved file), edit class, tree, items, gems and config, read stats and breakdowns, and rank passives and supports. Every change reports before/after stat deltas.
 
 - Save results with `save_build`. They go to `Builds/AI Builds/`, which the user opens in the PoB desktop app. Never overwrite a user's build unless they ask.
+- **Game mechanics:** read [docs-AI/mechanics/](docs-AI/mechanics/README.md) before build work. PoB's code is the rulebook: when a guide or video disagrees, follow the code and note the difference there. New mechanics findings go on those pages.
 - Base recommendations on the engine's numbers (`rank_passives`, `rank_supports`, `statChanges`), not memory. Items with `[UNSUPPORTED]` lines aren't fully modelled by PoB, so say so.
 - Build work is logged in `docs-AI/build-logs/` (one page per build: saved files, decisions, measured options, engine limits). Read the page before re-analysing a build, and add every new test or decision to it.
 - Full tool list and architecture: [docs-AI/project/mcp-server.md](docs-AI/project/mcp-server.md).

@@ -28,6 +28,7 @@ All numbers are PoB output at level 90 with gem level 20, using each file's save
 - **Skills:** Shroud (Conceal, Second Wind III, Resilient Shades II, Volatile Shades); Blade of Night (Inner Rage, Rageforged II, Chaos Attunement, Elemental Armament II); Shadow Assault (Crescendo II, Close Combat II, Bleed III, Overabundance II). Spirit: Grim Bargain (60), Jagged Edge (30), Mana Remnants L12 (30, needed for mana). Spirit 143, **23 unreserved**.
 - **Tree:** 121 points (the level-90 budget). Includes Spectral Ward, First Principle of the Hollow, Mindful Awareness, the Evasion & ES nodes, and Pocket Sand.
 - **Defence:** life 1,827, ES 1,546, evasion 5,245 (47%), all elemental res 75%, phys max hit 3,373, about 3.3 hits survived.
+- **Deflection: rating 0, so 0% deflect** (checked 2026-12-16, enemy level 82). The build has no "gain Deflection Rating equal to X% of Evasion Rating" source, so this layer is unused. How it works: [Evasion and deflection](../mechanics/evasion-and-deflection.md).
 - **Next defensive nodes (rank_passives, EHP):** Subterfuge Mask (5 pts, +15%), Deflection and Evasion (3–4 pts, +9–11%), Lucidity (5 pts, +10.6%).
 
 ---

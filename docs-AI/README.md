@@ -14,6 +14,7 @@
 | [Running the Application](project/running-the-app.md) | Launch the installed app or this repo (dev mode), where builds are saved, dev-mode keys |
 | [Development Guide](project/development-guide.md) | Community vs fork files, upstream sync, SOLID & engineering standards, everyday commands |
 | [MCP server (AI build assistant)](project/mcp-server.md) | Dockerised headless PoB with tools to create and improve builds |
+| [Upgrade advisor backlog](project/upgrade-advisor-backlog.md) | Epics, stories, open questions and decisions for the upgrade advisor web app |
 
 ### 1. Project
 | Page | What it covers |
@@ -73,7 +74,16 @@
 | [Uniques](uniques/README.md) | All 435 uniques, by category |
 | [Classes & Ascendancies](classes/README.md) | 10 classes, 27 ascendancies, keystones |
 
-### 6. Builds (working records)
+### 6. Game mechanics (checked against PoB code) — [overview](mechanics/README.md)
+| Page | What it covers |
+|---|---|
+| [Mechanics overview](mechanics/README.md) | PoB as the rulebook, rules that change how to build, what PoB does not model, settings that change the numbers |
+| [Damage](mechanics/damage.md) | Calculation order, conversion, crit, lucky, accuracy, enemy armour, penetration vs exposure, armour break, Rage, charges, culling |
+| [Ailments](mechanics/ailments.md) | Bleed / poison / ignite, flammability, shock, chill, freeze / electrocute / heavy stun / pin buildup |
+| [Defences](mechanics/defences.md) | Resistances, armour, block, energy shield, EHP vs max hit |
+| [Evasion and deflection](mechanics/evasion-and-deflection.md) | Evade and deflect formulas as PoB computes them, caps, deflection from evasion, Blind, what a common guide gets wrong |
+
+### 7. Builds (working records)
 | Page | What it covers |
 |---|---|
 | [Eclipse Assassin](build-logs/eclipse-assassin.md) | The user's dagger Eclipse/Ambush Assassin: saved builds, decision log, measured options (coins, spirit gems, freeze tech), community builds compared, engine limits |
