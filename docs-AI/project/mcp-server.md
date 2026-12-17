@@ -106,7 +106,7 @@ Planner builds are plans, not rolled items. Use the numbers to compare options, 
 | [`mcp/lua/node_values.lua`](../../mcp/lua/node_values.lua) | `rank_removals` command: what each allocated passive is worth (what-if removal) |
 | [`mcp/lua/tree_view.lua`](../../mcp/lua/tree_view.lua) | `tree_layout` (node positions, edges and orbit arcs), `tree_state` (allocated nodes), `node_paths` (nodes to allocate to reach a node). Used by the web advisor's tree; bridge commands only, not MCP tools |
 | [`mcp/lua/attribute_nodes.lua`](../../mcp/lua/attribute_nodes.lua) | Attribute-node assignment (used by the importer) and the `rebalance_attributes` command |
-| [`mcp/pob_client.py`](../../mcp/pob_client.py) | `Bridge`: starts and talks to the LuaJIT engine process. Shared with the web advisor (`webui/api`) |
+| [`mcp/pob_client.py`](../../mcp/pob_client.py) | `Bridge`: starts and talks to the LuaJIT engine process. Shared with the poe2-build-coach web app, which uses this fork as a submodule |
 | [`mcp/server.py`](../../mcp/server.py) | MCP tools, build-code encode/decode, saving to the Builds folder |
 | [`mcp/minimcp.py`](../../mcp/minimcp.py) | Minimal MCP stdio protocol (no pip dependencies, so no PyPI access needed) |
 | [`mcp/selftest.py`](../../mcp/selftest.py) | End-to-end check without an MCP client |

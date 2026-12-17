@@ -48,9 +48,9 @@ Follow industry practice and **SOLID**. Details and examples are in the [Develop
 - Minimal dependencies: prefer the standard library. The MCP server intentionally needs no PyPI packages.
 - Style: Python = PEP 8 + type hints + docstrings. Lua = the community's style (tabs, `local`, `camelCase`).
 
-## Planning (upgrade advisor web app)
+## The upgrade coach lives in its own repo
 
-Plans live in [docs-AI/project/upgrade-advisor-backlog.md](docs-AI/project/upgrade-advisor-backlog.md): epics, stories, open questions and the decision log. Read it before starting work on the web app, pick stories from it, and update statuses, answers and decisions in the same change.
+The web app that coaches builds (formerly planned here as the "upgrade advisor") is the separate private repo **poe2-build-coach**, which uses this fork as a git submodule (`vendor/pob`). Its plans, backlog and decisions live there. This fork provides the engine side it relies on: `mcp/pob_client.py` and the bridge commands (`rank_removals`, `tree_layout`, `tree_state`, `node_paths`). Keep those stable, or update the coach in the same change.
 
 ## Commands
 
