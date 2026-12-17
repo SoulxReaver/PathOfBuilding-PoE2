@@ -8,8 +8,13 @@ Checked against PoB at upstream `868135a` (2026-12-16). When `src/` is updated f
 |---|---|
 | [Damage](damage.md) | Order of the damage calculation, conversion (converted damage uses only its final type's modifiers), crit, lucky, accuracy, armour vs hit size, penetration vs exposure, armour break, Rage, charges, culling |
 | [Ailments](ailments.md) | Bleed / poison / ignite (only the strongest counts by default), ignite flammability, shock and chill formulas, freeze / electrocute / heavy stun / pin buildup vs poise, Daze |
-| [Defences](defences.md) | Resistance caps, armour, block, ES recharge, how EHP and max hit differ |
+| [Defences](defences.md) | Resistance caps, armour, block, ES recharge, Guard (and Cloak of Darkness), how EHP and max hit differ |
 | [Evasion and deflection](evasion-and-deflection.md) | Evade and deflect formulas, deflection from evasion, Blind, a common guide's mistake |
+| [Skills: Spirit, speed, cooldowns, costs](skills-spirit-speed.md) | Spirit pool and reservation efficiency, attack / cast / action speed, server-tick limits, cooldown rounding, support cost multipliers |
+| [Triggers and meta gems](triggers.md) | Energy (from cast time; added cast time counts double), Energy per crit / hit / ailment / block / dodge, Monster Power, Invocations, on-kill assumptions |
+| [Minions, companions and totems](minions-totems.md) | Minion level from gem level, ally life / damage tables, which modifiers reach minions, per-minion reservation, totems |
+| [Special mechanics](special-mechanics.md) | Impale (PoE2 30% / 20 stacks vs PoB's PoE1 10% / 5; impale → bleed combo), parry, dual wield, weapon sets, area rounding, projectiles and single-target DPS, combo, momentum, Presence |
+| [Recovery and debuffs](recovery-debuffs.md) | Leech (strongest instance only, enemy leech resistance up to about 93%), recoup, flasks, curse and mark limits, debuff base values |
 
 ## Rules that change how to build
 
@@ -22,6 +27,12 @@ Checked against PoB at upstream `868135a` (2026-12-16). When `src/` is updated f
 7. **"More" beats "increased"** once you have a lot of increased. Rage is "more" (1% per Rage).
 8. **Charges do nothing on their own in PoE2.** Only skills that consume them or "per charge" modifiers count.
 9. **Chance-based defences raise EHP but not max hit.** Evasion, deflection and block make you tanky on average; only armour, resistances and pools stop one-shots.
+10. **Leech barely works against endgame enemies.** Monster leech resistance is about 93% at level 82. Plan other sustain.
+11. **Minions only use minion modifiers.** Your own damage and speed lines do nothing for them; minion gem level drives their base stats.
+12. **Area grows radius by the square root, with rounding.** Small area bonuses often change nothing; check the breakpoints.
+13. **PoB's DPS is single-target.** Extra projectiles, chains and pierce help clear, which PoB doesn't measure.
+14. **Meta gem triggers depend on enemy level and on the socketed skills' cast times.** Added cast time counts double against Energy.
+15. **Impale needs a second attack.** A hit that impales can't extract, and each attack hit extracts one impale (the strongest). PoE2 stores 30% × magnitude, up to 20 stacks; PoB uses PoE1 values (10%, 5) and lets the same skill extract its own impales. See [Special mechanics](special-mechanics.md#impale).
 
 ## What PoB does not model
 

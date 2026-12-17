@@ -81,6 +81,11 @@
 | [Damage](mechanics/damage.md) | Calculation order, conversion, crit, lucky, accuracy, enemy armour, penetration vs exposure, armour break, Rage, charges, culling |
 | [Ailments](mechanics/ailments.md) | Bleed / poison / ignite, flammability, shock, chill, freeze / electrocute / heavy stun / pin buildup |
 | [Defences](mechanics/defences.md) | Resistances, armour, block, energy shield, EHP vs max hit |
+| [Skills: Spirit, speed, cooldowns, costs](mechanics/skills-spirit-speed.md) | Spirit and reservation, attack / cast / action speed, server-tick limits, cooldown rounding, costs |
+| [Triggers and meta gems](mechanics/triggers.md) | Meta gem Energy, Invocations, other trigger rules |
+| [Minions, companions and totems](mechanics/minions-totems.md) | Minion level and base stats, which modifiers reach minions, totems |
+| [Special mechanics](mechanics/special-mechanics.md) | Impale, parry, dual wield, weapon sets, area, projectiles, combo, momentum, Presence |
+| [Recovery and debuffs](mechanics/recovery-debuffs.md) | Leech and enemy leech resistance, recoup, flasks, curses, debuff values |
 | [Evasion and deflection](mechanics/evasion-and-deflection.md) | Evade and deflect formulas as PoB computes them, caps, deflection from evasion, Blind, what a common guide gets wrong |
 
 ### 7. Builds (working records)

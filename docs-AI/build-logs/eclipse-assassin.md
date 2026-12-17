@@ -58,6 +58,7 @@ All numbers are PoB output at level 90 with gem level 20, using each file's save
 | **War Banner** (planted) | **+28%** (+25% on Freeze Tech) | Bossing only; needs 30 Spirit (would leave −7) |
 | **Wind Dancer** (3 stages) | +1,574 evasion (47→53%), **+13% EHP** | Stages are lost when hit; config `windDancerStacks` |
 | **Ghost Dance** | 0 EHP (PoB only counts Ghost Shrouds = 3) | ES recovery on hit isn't modelled; config `useGhostShrouds` |
+| **Cloak of Darkness** (60 Spirit) | Not calculated by PoB | Consumed Darkness becomes Guard for 4 s: 22 per Darkness at gem 20 (12 at 15). The build has about 42 max Darkness (30 + two items with +5–7), so a full spend gives about 920 Guard (gem 20), about 27% of the 3,373 phys max hit. It needs **60 Spirit; the build has 23 free**, so it only fits by dropping Grim Bargain or both 30-Spirit gems. Not adopted (2026-12-16); revisit with more Spirit. See [Defences: Guard](../mechanics/defences.md#guard). |
 | Herald of Ice / Thunder | Clear only (shatter / shock explosions) | Not a DPS stat |
 
 Spirit sources if you want a fourth buff: a Spirit roll on the body armour (SiahZ) or amulet. Dropping Jagged Edge or Mana Remnants frees 30. Dropping Grim Bargain frees 60 but costs Eclipse uptime.
@@ -87,6 +88,8 @@ Coin item text for tests: `Rarity: Magic` / `<name>` / `Prospero's Coin` / `<mod
 |---|---|
 | **Tailwind 10 stacks** (Reckoner Jacket base; config `multiplierTailwind`) | **+12% SA / +17% BoN** (main), +16% / +17% (Freeze). Lost when hit. Saved builds keep it **off** (conservative). |
 | Ancestral Crescendo instead of Crescendo II | 0 in PoB (Empowered / ancestral boost not modelled) |
+| **Deflection cluster** (measured 2026-12-16): Enhanced Reflexes (2 pts) + Deflection and Evasion (1 more pt) | EHP 13,907 → **15,186 (+9.2%)**, deflect 0 → **7%**, evade 47 → 50%. Adding the second Deflection and Evasion (1 pt, 4 total): **15,381 (+10.6%)**, deflect **10%**. DPS unchanged; phys max hit unchanged (chance-based). Tree is full (121), so points must come from elsewhere; candidates are judgment calls because PoB scores Ambush / Shade / High Alert nodes at 0 (unmodelled): Paralysed in Fear (dropped in the Freeze variant too), Eye for Trouble (only vs High Alert enemies). |
+| **Jagged Edge has no shard source** (2026-12-16) | Shards come from **extracting impales**, and the main build has no impale source (coin slots empty, no Winter's Bite). So Jagged Edge's 30 Spirit currently does nothing in game either. Either add an impale source (Weapon Mastery: Malice coin, if your attacks are Empowered) or swap it for Wind Dancer (+13% EHP, §3.1). Impale rules: [Special mechanics](../mechanics/special-mechanics.md#impale). |
 
 ---
 

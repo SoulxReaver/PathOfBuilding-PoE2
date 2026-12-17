@@ -36,6 +36,33 @@ physical reduction = Armour / (Armour + 10 × hit damage)
 - **Recharge starts 4 seconds** after you last took damage (`EnergyShieldRechargeDelay`). "Faster start of recharge" divides the delay.
 - Some builds recharge from life instead (the code handles both).
 
+## Guard
+
+**Guard** is a temporary buffer that takes damage **before energy shield and life**.
+
+- **How PoB applies it** (`CalcDefence.lua`): a hit is first reduced by your mitigation. Then Guard absorbs its **absorb rate** (up to 100%) of what remains, until the Guard runs out. The rest goes to ES and life.
+- **Cap:** Guard can't exceed **2 × maximum life** (or 2 × maximum ES with a modifier that bases it on ES).
+- **Sources don't add up in PoB:** it takes the **largest** Guard amount (`GuardAbsorbLimit` uses the maximum). Whether the game stacks Guard from different sources is not confirmed.
+- **Short duration.** Guard sources last seconds: Cloak of Darkness 4 s, the mana-flask source 4 s, the Combo source 0.5 s, the excess-life-recovery source 10–20 s. Guard helps only if it's up when the big hit lands.
+- **What PoB models:** only Guard from **flasks** ("Using a Mana/Life Flask grants Guard equal to X% of the flask's recovery") and from **Guard buff skills**. Most Guard lines are **not parsed**, including "Also grants N Guard", "Gain 750/1000 Guard per Combo expended", "Excess Life Recovery added as Guard" and **Cloak of Darkness**.
+
+### Who benefits
+
+Guard is best where it is **large compared with your life and ES** and **refreshed often**:
+
+- **Combo spenders:** 750–1,000 Guard per Combo spent, for 0.5 s, timed with the spender.
+- **Flask builds:** Guard equal to the flask's recovery for 4 s, if you drink often.
+- **Excess-recovery builds:** strong regeneration or leech that is wasted at full life becomes Guard for 10–20 s. Given enemy leech resistance (see [Recovery](recovery-debuffs.md#leech)), regeneration is the realistic source.
+- **Darkness builds with Cloak of Darkness:** large Darkness pools consumed often (see below).
+- It matters most for **one-shot protection**: when it's up, it adds directly to the biggest hit you survive.
+
+### Cloak of Darkness (Shadow skill)
+
+- Persistent buff, **60 Spirit at every gem level**.
+- While active, **Darkness you consume becomes Guard** lasting **4 s**: 4 Guard per Darkness at gem level 1, 6 at 5, 8 at 10, 12 at 15, **22 at 20**.
+- Base maximum Darkness is 30 (`BaseMaximumDarkness`). Example: spending 42 Darkness at gem level 20 gives about **920 Guard** for 4 s. Gem level matters a lot.
+- **PoB doesn't calculate it** (its stat has no mapping), and Darkness itself isn't modelled. Use the numbers here.
+
 ## Debuffs on the enemy that protect you
 
 - **Blind** on the enemy: 20% less accuracy, which raises both your evade and deflect chance.
