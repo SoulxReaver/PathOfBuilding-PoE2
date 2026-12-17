@@ -15,9 +15,7 @@ import base64
 import json
 import os
 import re
-import subprocess
 import sys
-import threading
 import urllib.request
 import zipfile
 import zlib
@@ -26,58 +24,15 @@ from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from minimcp import MiniMCP  # noqa: E402  (stdlib-only MCP stdio server)
+from pob_client import Bridge  # noqa: E402  (shared with webui/api)
 
-SRC_DIR = os.environ.get("POB_SRC_DIR", "/app/src")
-BRIDGE = os.environ.get("POB_BRIDGE", "/app/mcp/lua/bridge.lua")
-LUAJIT = os.environ.get("POB_LUAJIT", "luajit")
 BUILDS_DIR = Path(os.environ.get("POB_BUILDS_DIR", "/builds"))
 AI_FOLDER = "AI Builds"
-PREFIX = "@@POB@@"
 
 mcp = MiniMCP("pob")
 
 
 # --------------------------------------------------------------------------- bridge
-class Bridge:
-    """Owns one long-lived LuaJIT process with PoB loaded (startup takes ~8s)."""
-
-    def __init__(self) -> None:
-        self.proc: subprocess.Popen[str] | None = None
-        self.lock = threading.Lock()
-        self.next_id = 1
-
-    def _start(self) -> None:
-        self.proc = subprocess.Popen(
-            [LUAJIT, BRIDGE], cwd=SRC_DIR, text=True, encoding="utf-8",
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=sys.stderr, bufsize=1,
-        )
-        self._read()  # wait for the ready message
-
-    def _read(self) -> dict[str, Any]:
-        assert self.proc and self.proc.stdout
-        while True:
-            line = self.proc.stdout.readline()
-            if not line:
-                raise RuntimeError("PoB engine exited unexpectedly (see server stderr)")
-            if line.startswith(PREFIX):
-                return json.loads(line[len(PREFIX):])
-
-    def call(self, cmd: str, **args: Any) -> Any:
-        with self.lock:
-            if self.proc is None or self.proc.poll() is not None:
-                self._start()
-            assert self.proc and self.proc.stdin
-            req_id = self.next_id
-            self.next_id += 1
-            args = {k: v for k, v in args.items() if v is not None}
-            self.proc.stdin.write(json.dumps({"id": req_id, "cmd": cmd, "args": args}) + "\n")
-            self.proc.stdin.flush()
-            resp = self._read()
-        if not resp.get("ok"):
-            raise RuntimeError(resp.get("error", "unknown error"))
-        return resp.get("result")
-
-
 bridge = Bridge()
 
 
@@ -310,6 +265,15 @@ def rank_passives(stat: str = "CombinedDPS", max_cost: int = 5, node_types: list
     EnergyShield, PhysicalMaximumHitTaken. node_types default Notable+Keystone; use ['all'] for every node.
     Results with an `ascendancy` field cost ascendancy points, not regular passive points."""
     return bridge.call("rank_nodes", stat=stat, maxCost=max_cost, types=node_types, limit=limit)
+
+
+@mcp.tool()
+def rank_removals(stats: list[str] | None = None, limit: int = 20) -> dict:
+    """Value of each allocated passive: % change in each stat (default CombinedDPS and TotalEHP)
+    if that node alone were removed, least valuable first. Use it to find points to move.
+    `unmodelled` nodes have lines PoB can't read, so 0% does not mean worthless; `attribute`
+    nodes may be needed for gem or item requirements."""
+    return bridge.call("rank_removals", stats=stats, limit=limit)
 
 
 # --------------------------------------------------------------------------- tools: items

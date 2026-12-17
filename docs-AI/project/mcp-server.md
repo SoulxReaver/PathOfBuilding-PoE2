@@ -61,7 +61,7 @@ $c = Get-ChildItem Cert:\LocalMachine\Root | ? Subject -like "*Norton*" | select
 |---|---|
 | Build I/O | `load_build` (build code, pobb.in / poe.ninja / pastebin link, XML, or saved build name), `import_build_planner` (in-game Build Planner `.build` file or `.zip` of stages, see below), `new_build`, `save_build`, `export_build_code`, `list_saved_builds` (PoB `.xml` builds plus `.build` / `.zip` planner files) |
 | Inspect | `build_info`, `get_stats`, `get_breakdown`, `damage_layers` (see below) |
-| Character & tree | `set_class`, `set_level`, `search_passives`, `allocate_passives`, `deallocate_passives`, `rank_passives` (results marked `ascendancy` cost ascendancy points), `rebalance_attribute_nodes` |
+| Character & tree | `set_class`, `set_level`, `search_passives`, `allocate_passives`, `deallocate_passives`, `rank_passives` (results marked `ascendancy` cost ascendancy points), `rank_removals` (value of each allocated passive, least valuable first; flags `unmodelled`, `attribute`, `weaponSet`, `socket`), `rebalance_attribute_nodes` |
 | Items | `list_equipped_items`, `get_item_text`, `equip_item`, `unequip_item`, `list_item_slots`, `search_uniques`, `search_bases` |
 | Skills | `add_skill_group`, `remove_skill_group`, `set_main_skill`, `edit_gem`, `rank_supports`, `search_gems` |
 | Config | `list_config`, `set_config` |
@@ -103,7 +103,10 @@ Planner builds are plans, not rolled items. Use the numbers to compare options, 
 | [`mcp/lua/bridge.lua`](../../mcp/lua/bridge.lua) | JSON command loop inside headless PoB; registers the command modules below |
 | [`mcp/lua/planner_import.lua`](../../mcp/lua/planner_import.lua) | `import_planner` command: Build Planner `.build` → PoB build |
 | [`mcp/lua/damage_layers.lua`](../../mcp/lua/damage_layers.lua) | `damage_layers` command: layer breakdown and probe ranking |
+| [`mcp/lua/node_values.lua`](../../mcp/lua/node_values.lua) | `rank_removals` command: what each allocated passive is worth (what-if removal) |
+| [`mcp/lua/tree_view.lua`](../../mcp/lua/tree_view.lua) | `tree_layout` (node positions, edges and orbit arcs), `tree_state` (allocated nodes), `node_paths` (nodes to allocate to reach a node). Used by the web advisor's tree; bridge commands only, not MCP tools |
 | [`mcp/lua/attribute_nodes.lua`](../../mcp/lua/attribute_nodes.lua) | Attribute-node assignment (used by the importer) and the `rebalance_attributes` command |
+| [`mcp/pob_client.py`](../../mcp/pob_client.py) | `Bridge`: starts and talks to the LuaJIT engine process. Shared with the web advisor (`webui/api`) |
 | [`mcp/server.py`](../../mcp/server.py) | MCP tools, build-code encode/decode, saving to the Builds folder |
 | [`mcp/minimcp.py`](../../mcp/minimcp.py) | Minimal MCP stdio protocol (no pip dependencies, so no PyPI access needed) |
 | [`mcp/selftest.py`](../../mcp/selftest.py) | End-to-end check without an MCP client |

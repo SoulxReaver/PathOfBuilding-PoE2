@@ -16,6 +16,21 @@ show("new_build", s.new_build("Witch", "Infernalist", 90)["stats"]["Life"])
 show("add_skill_group", s.add_skill_group([{"name": "Fireball"}])["statChanges"].get("CombinedDPS"))
 show("rank_passives", [n["name"] for n in s.rank_passives(max_cost=4, limit=3)["nodes"]])
 show("rank_supports", [g["name"] for g in s.rank_supports(limit=3)["supports"]])
+# A fresh build has no passives: allocate the best-ranked regular (non-ascendancy) one, then rank removals.
+s.allocate_passives([next(n["id"] for n in s.rank_passives(max_cost=6, node_types=["all"], limit=200)["nodes"] if not n.get("ascendancy"))])
+removals = s.rank_removals(limit=5)
+assert removals["evaluated"] > 0 and len(removals["nodes"]) <= 5, removals
+assert all("CombinedDPS" in n["changePercent"] for n in removals["nodes"]), removals
+show("rank_removals", [(n["name"], n["totalChangePercent"]) for n in removals["nodes"]])
+# Tree view commands (used by the web advisor): layout, state, and paths to unallocated nodes.
+layout = s.bridge.call("tree_layout")
+assert len(layout["nodes"]) > 1000 and len(layout["edges"]) > 1000, (len(layout["nodes"]), len(layout["edges"]))
+tree_state = s.bridge.call("tree_state")
+assert tree_state["treeVersion"] == layout["treeVersion"] and tree_state["allocated"], tree_state
+target = s.rank_passives(max_cost=4, node_types=["all"], limit=1)["nodes"][0]["id"]
+path = s.bridge.call("node_paths", ids=[target])[str(target)]["path"]
+assert path and path[-1] == target, path
+show("tree_view", {"nodes": len(layout["nodes"]), "edges": len(layout["edges"]), "pathToTop": len(path)})
 # damage_layers: Fireball deals fire damage; probes must leave the build unchanged.
 dps_before = s.get_stats(keys=["CombinedDPS"])["stats"]["CombinedDPS"]
 layers = s.damage_layers(probes=["10% more Damage", "not a real modifier"])

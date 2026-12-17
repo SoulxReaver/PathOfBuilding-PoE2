@@ -816,6 +816,8 @@ end
 
 local attributeNodes = registerModule("attribute_nodes.lua", { mutate = mutate })
 registerModule("damage_layers.lua", { })
+registerModule("node_values.lua", { })
+registerModule("tree_view.lua", { })
 registerModule("planner_import.lua", { json = json, equipItem = equipItemText, info = commands.info,
 	assignAttributes = attributeNodes.assign })
 
