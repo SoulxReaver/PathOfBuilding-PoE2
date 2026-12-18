@@ -22,7 +22,7 @@ Every file that exists in the community repo (`upstream/dev`) is **read-only**: 
   git diff --name-only upstream/dev -- . ':(exclude)docs-AI' ':(exclude)mcp' ':(exclude)CLAUDE.md' ':(exclude).mcp.json'
   ```
 - If `upstream` is missing: `git remote add upstream https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git`
-- `dev` mirrors `upstream/dev` exactly (fast-forward only). Do all work on feature branches.
+- One branch: all work is committed straight to `dev` (single maintainer, no feature branches). Community updates come in by merging `upstream/dev` into `dev`.
 
 ## Rule 2: docs-AI is the source of truth
 
@@ -41,7 +41,7 @@ Follow industry practice and **SOLID**. Details and examples are in the [Develop
 - **L**: interchangeable implementations honour the same contract and errors.
 - **I**: small, focused tools and commands with explicit parameters.
 - **D**: depend on configuration and abstractions (env vars like `POB_SRC_DIR`, `POB_BUILDS_DIR`; the bridge protocol), not concrete paths.
-- Small PRs on `feature/*` branches with Conventional Commit messages.
+- Small, focused commits on `dev` with Conventional Commit messages.
 - Tests for every new tool or command (extend `mcp/selftest.py`). Never weaken a test to pass.
 - Validate inputs at boundaries and return clear, actionable errors. Never swallow exceptions.
 - No hard-coded machine paths or secrets. Machine-specific files (e.g. `mcp/certs/*.crt`) stay git-ignored.

@@ -45,17 +45,16 @@ Sync routine:
 
 ```bash
 git fetch upstream
-git checkout dev && git merge --ff-only upstream/dev    # dev mirrors the community exactly
+git checkout dev && git merge upstream/dev             # bring community updates into dev
 git push origin dev
-git checkout <your-branch> && git merge dev             # bring updates into fork work
 python docs-AI/_generator/generate.py                   # refresh data pages
 docker compose -f mcp/docker-compose.yml build          # refresh engine copy in the image
 docker compose -f mcp/docker-compose.yml run --rm selftest
 ```
 
-Because fork code only adds files, these merges should never conflict. If `--ff-only` fails, someone committed to `dev` directly. Move that work to a branch and reset `dev` to `upstream/dev`.
+Because fork code only adds files, these merges should never conflict. A conflict means a community file was changed in the fork (Rule 1): undo that change, then merge again.
 
-Branches: `dev` is a pure mirror of upstream. All fork work happens on `feature/*` / `fix/*` / `docs/*` branches, merged via PR.
+Branches: one branch, `dev`. This fork has a single maintainer, so all fork work is committed straight to `dev` and community updates are merged into it. Rule 1's check (`git diff --name-only upstream/dev -- …` printing nothing) keeps fork commits limited to fork files.
 
 ## 3. docs-AI is the source of truth
 
@@ -80,7 +79,7 @@ Branches: `dev` is a pure mirror of upstream. All fork work happens on `feature/
 
 ### General practice
 
-- **Small, reviewable changes** on a feature branch; PR with a description of what changed, why, and how it was tested. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat(mcp): add rank_jewels tool`).
+- **Small, reviewable commits** on `dev`, each saying what changed, why, and how it was tested. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat(mcp): add rank_jewels tool`).
 - **Tests are required.** New MCP tools or bridge commands extend `mcp/selftest.py` (or a test module beside it). New generator logic must reproduce existing pages unless the change is intended. Never weaken a test to make it pass.
 - **Fail loudly and clearly.** Validate inputs at the boundary, return actionable error messages (see `set_class`'s list of valid classes), and never swallow exceptions silently.
 - **No hard-coded machine paths or secrets.** Use environment variables with sensible defaults. Machine-specific files (e.g. `mcp/certs/*.crt`) are git-ignored.
